@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.8.1/hk@2.8.1#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
 
 local mdGlobs = List("**/*.md", "**/*.markdown")
 
@@ -45,7 +45,7 @@ local linters = new Mapping<String, Step> {
       }
     }
   }
-  // ryl format (same .ryl.toml selection/exclusions)
+  // ryl (Rust yamllint re-implementation, configured in .ryl.toml)
   ["ryl-format"] {
     types = List("yaml")
     exclude = List(".mise/locks/**", "*.enc.env.yaml")
@@ -53,7 +53,6 @@ local linters = new Mapping<String, Step> {
       "ryl format --check --config-data 'output = { standard = { path = \"-\" } }' {{files}} 2>/dev/null"
     fix = "ryl format {{files}}"
   }
-  // ryl (Rust yamllint re-implementation, configured in .ryl.toml); --strict on check and fix.
   ["ryl-lint"] = (Builtins.ryl) {
     check_diff = null
     check_after_diff = false
