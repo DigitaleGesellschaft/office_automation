@@ -46,7 +46,7 @@ exclude = [
   [lint.rules.comments-indentation]
     level = "warning"
 
+  # GitHub Actions workflow files key their triggers on `on:` - a bare truthy key must not be flagged
   [lint.rules.truthy]
     level = "warning"
-    # GitHub Actions workflow files key their triggers on `on:` - a bare truthy key must not be flagged
     check-keys = false
