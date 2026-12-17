@@ -60,29 +60,40 @@ else
   GOOSE_CLI="$(distrobox-host-exec which goose)"
 fi
 
-CONTENT=$(
+GOOSE_STATUS=0
+GOOSE_OUTPUT=$(
   "$GOOSE_CLI" run \
     --recipe=newsletter_draft \
     --no-session \
     --quiet \
-    --output-format=json \
-    | jq --raw-output '
-      select(.metadata.status == "completed")
-        // error("goose run failed: status=\(.metadata.status)")
-      | .messages[-1].content[0].text
-      | try fromjson catch error("final output is not valid JSON: \(.)")
-      | if has("error") then
-          error("newsletter draft failed: \(.error)")
-        else
-          .sections
-          | map(
-              "### \(.title)\n\n\(.body)\n\n"
-              + (.links | map("<\(.)>") | join("\\\n"))
-            )
-          | join("\n\n")
-        end
-    '
+    --output-format=json
+) || GOOSE_STATUS=$?
+
+CONTENT=$(
+  jq --raw-input --slurp --raw-output '
+    . as $raw
+    | try fromjson
+      catch error("goose output is not valid JSON:\n\($raw)")
+    | select(.metadata.status == "completed")
+      // error("goose run failed: status=\(.metadata.status)")
+    | .messages[-1].content[0].text
+    | try fromjson catch error("final output is not valid JSON: \(.)")
+    | if has("error") then
+        error("newsletter draft failed: \(.error)")
+      else
+        .sections
+        | map(
+            "### \(.title)\n\n\(.body)\n\n"
+            + (.links | map("<\(.)>") | join("\\\n"))
+          )
+        | join("\n\n")
+      end
+  ' <<<"$GOOSE_OUTPUT"
 )
+
+if [[ "$GOOSE_STATUS" -ne 0 ]]; then
+  exit "$GOOSE_STATUS"
+fi
 
 # Normalize Confluence host trailing slash
 : "${usage_confluence_host:?}"
