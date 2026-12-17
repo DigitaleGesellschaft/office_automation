@@ -71,8 +71,16 @@ CONTENT=$(
         // error("goose run failed: status=\(.metadata.status)")
       | .messages[-1].content[0].text
       | try fromjson catch error("final output is not valid JSON: \(.)")
-      | .newsletter_draft
-        // error("no newsletter_draft in final output")
+      | if has("error") then
+          error("newsletter draft failed: \(.error)")
+        else
+          .sections
+          | map(
+              "### \(.title)\n\n\(.body)\n\n"
+              + (.links | map("<\(.)>") | join("\\\n"))
+            )
+          | join("\n\n")
+        end
     '
 )
 

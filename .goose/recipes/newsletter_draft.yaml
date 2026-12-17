@@ -11,8 +11,8 @@ instructions: |
 
   - **Memory:** Nutze das `Memory`-Tool, um Hintergrundwissen zur Digitalen Gesellschaft Schweiz abzurufen.
   - **Quellen:** Verarbeite *alle* Blog-Posts (Markdown-Dateien) in `input/articles/`. Beachte dabei die `url` im YAML-Frontmatter.
-  - **Abbruchbedingung:** Sollte das Verzeichnis `input/articles/` leer sein, erstelle keinen Entwurf, sondern gib eine hilfreiche
-    Fehlermeldung zurück.
+  - **Abbruchbedingung:** Sollte das Verzeichnis `input/articles/` leer sein, erstelle keinen Entwurf, sondern gib gemäss Abschnitt 4
+    eine hilfreiche Fehlermeldung im Feld `error` zurück.
 
   # 2. Redaktionelle Verarbeitung (Logik & Struktur)
 
@@ -22,15 +22,16 @@ instructions: |
     - Erstelle für jeden Blog-Post genau einen Abschnitt. Fasse jedoch mehrere Artikel thematisch zu einem gemeinsamen Abschnitt
       zusammen, wenn sie eng zusammenhängen (dasselbe Thema/Ereignis/Gerichtsverfahren betreffen). Erstelle für "Netzpodcast"-Blog-Posts nie
       einen separaten Abschnitt, sondern verweise in anderen Abschnitten auf den Netzpodcast, falls relevant.
-  - **Aufbau pro Abschnitt:**
-    - **Überschrift:** Beginne mit einer prägnanten H3-Überschrift (`###`)
-    - **Inhalt:** Fasse den Kern prägnant zusammen, erläutere den Kontext und schlage die Brücke zu grösseren Entwicklungen und historischem
-      Kontext, sofern relevant. Nutze dazu Wissen aus dem `Memory`.
-    - **Umfang:** 1–2 (maximal 3) kurze Absätze aus insgesamt 3–6 Sätzen. Gemeinsame Abschnitte dürfen bis zu doppelt so lange sein.
-    - **Verlinkung:**
-      - Führe am Ende jedes Abschnitts die URL(s) der jeweiligen Blog-Posts (`url` vom YAML-Frontmatter) im Format `<url>` auf (eine pro
-        Zeile, ohne Aufzählungszeichen).
-      - Verlinke zudem auf jede dieser URLs inline je an einer passenden Stelle im Abschnitt.
+  - **Aufbau pro Abschnitt (`section`-Objekt):**
+    - **`title`:** Prägnante, reine Textüberschrift ohne führende oder nachgestellte Leerzeichen, ohne führendes `#` und ohne Zeilenumbruch.
+    - **`body`:** Fasse den Kern prägnant zusammen, erläutere den Kontext und schlage die Brücke zu grösseren Entwicklungen und historischem
+      Kontext, sofern relevant. Nutze dazu Wissen aus dem `Memory`. Der Inhalt umfasst 1–2 (maximal 3) kurze Markdown-Absätze aus insgesamt
+      3–6 Sätzen; gemeinsame Abschnitte dürfen bis zu doppelt so lange sein. Verwende keine Überschrift und keine abschliessende rohe
+      URL-Liste im `body`.
+    - **`links`:** Array der eindeutigen URLs (`url` vom YAML-Frontmatter) der in diesem Abschnitt behandelten Blog-Posts, im Format
+      `https://…` bzw. `http://…` (ohne Leerzeichen oder spitze Klammern). Bei gemeinsamen Abschnitten alle zugehörigen URLs in der
+      Reihenfolge der Artikel aufführen.
+    - **Inline-Verlinkung:** Verlinke im `body` auf jede URL aus `links` inline je an einer passenden Stelle im Abschnitt.
 
   # 3. Stil & Sprache (de-CH Fokus)
 
@@ -55,7 +56,9 @@ instructions: |
   # 4. Validierung & Ausgabe
 
   - **Vollständigkeit:** Stelle sicher, dass *jeder* Blog-Post aus der Quelle in mindestens einem Abschnitt berücksichtigt wurde.
-  - **Format:** Gib das Ergebnis ausschliesslich als validen Markdown-String im Feld `newsletter_draft` zurück.
+  - **Format:** Gib das Ergebnis ausschliesslich als JSON gemäss Antwortschema zurück:
+    - Bei Erfolg: `{ "sections": [ { "title": "…", "body": "…", "links": ["…"] } ] }` mit mindestens einem Abschnitt.
+    - Bei Abbruch (leeres Verzeichnis `input/articles/`): `{ "error": "…hilfreiche Fehlermeldung…" }` ohne `sections`.
 extensions:
   - type: builtin
     name: developer
@@ -69,14 +72,52 @@ extensions:
     bundled: true
 response:
   json_schema:
+    $schema: https://json-schema.org/draft/2020-12/schema
     type: object
-    properties:
-      newsletter_draft:
-        type: string
-        minLength: 1
-        description: Markdown-formatted draft text for the monthly newsletter from *Digitale Gesellschaft Schweiz*
-    required:
-      - newsletter_draft
+    oneOf:
+      - type: object
+        description: Successful newsletter draft
+        properties:
+          sections:
+            type: array
+            minItems: 1
+            description: Newsletter sections in publication order
+            items:
+              type: object
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  pattern: ^[^\s#](?:[^\r\n]*\S)?$
+                  description: Plain-text single-line section heading without surrounding whitespace or a leading hash character
+                body:
+                  type: string
+                  minLength: 1
+                  pattern: \S
+                  description: Section body as Markdown paragraphs with inline links, without heading or trailing link list
+                links:
+                  type: array
+                  minItems: 1
+                  uniqueItems: true
+                  description: Frontmatter URLs of the blog posts covered by this section
+                  items:
+                    type: string
+                    minLength: 1
+                    pattern: ^https?://[^\s<>]+$
+              required: [title, body, links]
+              additionalProperties: false
+        required: [sections]
+        additionalProperties: false
+      - type: object
+        description: Failure result when no newsletter draft can be generated
+        properties:
+          error:
+            type: string
+            minLength: 1
+            pattern: \S
+            description: Human-readable reason why no draft could be generated
+        required: [error]
+        additionalProperties: false
 settings:
   goose_provider: openrouter
   goose_model: google/gemini-4-hydrogen
