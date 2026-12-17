@@ -49,5 +49,6 @@ jobs:
           ARTICLE_LINKS: ${{ inputs.ARTICLE_LINKS || env.ARTICLE_LINKS }}
           CONFLUENCE_PAT: ${{ secrets.CONFLUENCE_PAT }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           mise run newsletter_draft
