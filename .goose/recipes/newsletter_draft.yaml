@@ -78,6 +78,6 @@ response:
     required:
       - newsletter_draft
 settings:
-  goose_provider: google
-  goose_model: gemini-flash-latest
+  goose_provider: openrouter
+  goose_model: google/gemini-4-hydrogen
   max_turns: 50
