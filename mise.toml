@@ -8,6 +8,7 @@ redactions = [ "CONFLUENCE_PAT", "GOOGLE_API_KEY", "OPENROUTER_API_KEY" ]
   path = "config.env.yaml"
 
 [settings]
+  minimum_release_age = "3d"
   task.timings = true
   verbose = false
 
