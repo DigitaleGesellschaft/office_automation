@@ -120,5 +120,5 @@ response:
         additionalProperties: false
 settings:
   goose_provider: openrouter
-  goose_model: google/gemini-4-hydrogen
+  goose_model: google/gemini-helium
   max_turns: 50
