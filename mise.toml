@@ -51,6 +51,7 @@ f="${XDG_CONFIG_HOME:-$HOME/.config}/git/config"; [[ -f "$f" ]] || f="$HOME/.git
   jq = "latest"
   pandoc = "latest"
   ripgrep = "latest"
+  tombi = "latest"
   zizmor = "latest"
   "aqua:owenlamont/ryl" = "latest"
   "conda:htmd" = "latest"
