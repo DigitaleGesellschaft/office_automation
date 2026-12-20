@@ -41,9 +41,9 @@ f="${XDG_CONFIG_HOME:-$HOME/.config}/git/config"; [[ -f "$f" ]] || f="$HOME/.git
 """
 
 [tools]
+  arbitre = "3.1.0"
   editorconfig-checker = "latest"
-  hk = "latest"
-  jactionlint = "latest"
+  hk = "2.18.0"
   jq = "latest"
   pandoc = "latest"
   ripgrep = "latest"
