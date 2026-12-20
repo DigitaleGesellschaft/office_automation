@@ -4,8 +4,12 @@
 
 redactions = [ "CONFLUENCE_PAT", "GOOGLE_API_KEY", "OPENROUTER_API_KEY" ]
 
-[[env._.file]]
-  path = "config.env.yaml"
+[env]
+  CONFLUENCE_ANCESTOR_ID = "808615959"
+  CONFLUENCE_HOST = "https://wiki.digitale-gesellschaft.ch"
+  CONFLUENCE_SPACE_KEY = "GES"
+  GOOSE_THINKING_EFFORT = "medium"
+  OPENROUTER_PARAMETERS = '{"reasoning":{"effort":"medium"}}'
 
 [settings]
   minimum_release_age = "3d"
