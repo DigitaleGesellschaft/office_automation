@@ -30,5 +30,6 @@ whole collection of blog posts. Always make sure the tag is correctly assigned.
 ### Configuration
 
 Edit the Goose recipe [`.goose/recipes/newsletter_draft.yaml`](.goose/recipes/newsletter_draft.yaml), Goose's memories
-in [`.goose/memory/`](.goose/memory) and the environment variables in [`config.env.yaml`](config.env.yaml) to customize
-the task execution. Note that the script automatically determines suitable `ARTICLE_LINKS` if none are provided.
+in [`.goose/memory/`](.goose/memory) and the environment variables in [`mise.toml`](mise.toml)'s `env` section to
+customize the task execution. Note that the script automatically determines suitable `ARTICLE_LINKS` if none are
+provided.
