@@ -17,7 +17,7 @@ redactions = [ "CONFLUENCE_PAT", "GOOGLE_API_KEY", "OPENROUTER_API_KEY" ]
   verbose = false
 
 [tasks.fmt]
-  description = "Auto-format the repository's Markdown via Panache"
+  description = "Auto-format the repository's Markdown (Panache), TOML (Tombi) and YAML (ryl)"
   run = [
     "panache format .",
     "ryl format .",
