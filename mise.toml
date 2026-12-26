@@ -9,7 +9,7 @@ redactions = [ "CONFLUENCE_PAT", "GOOGLE_API_KEY", "OPENROUTER_API_KEY" ]
   CONFLUENCE_HOST = "https://wiki.digitale-gesellschaft.ch"
   CONFLUENCE_SPACE_KEY = "GES"
   GOOSE_THINKING_EFFORT = "medium"
-  OPENROUTER_PARAMETERS = '{"reasoning":{"effort":"medium"}}'
+  OPENROUTER_PARAMETERS = '{"reasoning":{"effort":"{{ env.GOOSE_THINKING_EFFORT }}"}}'
 
 [settings]
   minimum_release_age = "3d"
