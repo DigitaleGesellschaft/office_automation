@@ -41,7 +41,7 @@ jobs:
         if: env.is_that_day == 'true' || github.event_name == 'workflow_dispatch'
         env:
           MISE_ENV: github
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01  # v5.6.2
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28  # v5.7.0
 
       - name: Generate newsletter draft and write it to Confluence
         if: env.is_that_day == 'true' || github.event_name == 'workflow_dispatch'
